@@ -363,7 +363,7 @@ body = f'''<header class="kopf"><div class="in">
 <noscript><p>Die Maschinentabellen stehen bei den einzelnen Verfahren.</p></noscript>
 <div class="plakat nurjs" id="plakat-ziel"></div>
 <div class="p-legende nurjs" id="p-legende"></div>
-<p class="p-zyklen">Zyklus 1: Kindergarten bis 2. Klasse, Zyklus 2: 3. bis 6. Klasse, Zyklus 3: 7. bis 9. Klasse. Einige Kantone haben eigene Maschinenlisten, etwa Luzern und Zürich. Massgebend ist die Vorgabe des Kantons, siehe <a href="#kantone">Kantone</a>.</p>
+<p class="p-zyklen">Zyklus 1: Kindergarten bis 2. Klasse, Zyklus 2: 3. bis 6. Klasse, Zyklus 3: 7. bis 9. Klasse. Einige Kantone haben eigene Maschinenlisten, etwa Zürich. Massgebend ist die Vorgabe des Kantons, siehe <a href="#kantone">Kantone</a>.</p>
 <p class="quelle">Nachgebaut nach <a class="ql" href="https://www.bfu.ch/api/publications/bfu_4.301.01_Umgang%20mit%20Maschinen%20und%20Anlagen%20im%20Technischen%20Gestalten.pdf">bfu-Plakat 4.301 «Umgang mit Maschinen und Anlagen», 09.2020&nbsp;↗</a></p>
 {leer}
 <section id="aufsicht" hidden>
