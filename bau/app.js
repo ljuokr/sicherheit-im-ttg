@@ -609,3 +609,25 @@
   var h=decodeURIComponent(location.hash.slice(1)), z=h&&document.getElementById(h);
   if(z && z.matches('section.thema, section.verfahren, th.mx-zeile')){ document.getElementById('t-matrix').click(); oeffne(z,null); }
 })();
+
+/* Anonyme Aufrufzählung mit GoatCounter als Zählpixel, ohne fremdes Skript. Gezählt wird jede neue Adresse
+   (Register, Thema, Sprungziel). Nur auf der veröffentlichten Seite, heruntergeladene Kopien und lokale Tests senden nichts. */
+(function(){
+  'use strict';
+  if(location.protocol!=='https:' || location.hostname==='localhost' || location.hostname.indexOf('127.')===0) return;
+  var zuletzt='';
+  function zaehle(referrer){
+    var pfad=location.pathname+location.hash.split('/')[0];
+    if(pfad===zuletzt) return;
+    zuletzt=pfad;
+    new Image().src='https://lujokr.goatcounter.com/count?p='+encodeURIComponent(pfad)+'&t='+encodeURIComponent(document.title)+'&r='+encodeURIComponent(referrer)+'&rnd='+Math.random().toString(36).slice(2);
+  }
+  zaehle(document.referrer);
+  // Register und Fenster setzen die Adresse per pushState/replaceState, das löst kein hashchange aus
+  ['pushState','replaceState'].forEach(function(m){
+    var orig=history[m];
+    history[m]=function(){ var r=orig.apply(history,arguments); zaehle(''); return r; };
+  });
+  window.addEventListener('popstate',function(){ zaehle(''); });
+  window.addEventListener('hashchange',function(){ zaehle(''); });
+})();
