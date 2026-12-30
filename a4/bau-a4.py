@@ -35,7 +35,7 @@ LP = [
     'Erst einführen, dann arbeiten lassen. Laufend beaufsichtigen, eingreifen oder abbrechen, wenn nötig.',
     'Festhalten, welche Klasse wann an welcher Maschine instruiert wurde.',
     'Maschinen mit dem Schlüsselschalter freigeben und mit Not-Aus zentral stoppen.',
-    'Gefährliche Stoffe nicht unbeaufsichtigt stehen lassen, auch nicht in der Pause, und nicht in Getränkeflaschen umfüllen.',
+    'Gefährliche Stoffe nicht längere Zeit unbeaufsichtigt lassen, etwa in der Pause, und nicht in Getränkeflaschen umfüllen.',
     'Mit Leinöl getränkte Lappen können sich selbst entzünden: nie lose in den Abfalleimer, zuerst 48 Stunden ausgebreitet trocknen lassen.',
 ]
 SCHULE = [

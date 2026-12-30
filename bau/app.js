@@ -267,9 +267,9 @@
     // Suche auch in den übrigen Registern: Treffer nach Abschnitt gruppiert, mit Link zum Abschnitt
     var weitere=0;
     if(q){
-      ['grundlage','matrix','fachraum','unterricht','kantone','recht','quellen'].forEach(function(pid){
+      ['grundlage','unterricht','matrix','fachraum','kantone','recht','quellen'].forEach(function(pid){
         var kopf=null, gruppen=[], akt=null;
-        $$('h2,h3,li,p:not(.quelle):not(.g-k):not(.g-mehr),tr',document.getElementById(pid)).forEach(function(x){
+        $$('h2,h3,li,p:not(.quelle):not(.g-k):not(.g-mehr),span.psa-rot,tr',document.getElementById(pid)).forEach(function(x){
           if(x.closest('.rand,.h-saetze')) return;
           if(x.closest('footer') && kopf && !kopf.closest('footer')){ kopf=null; akt=null; }
           if(/^H[23]$/.test(x.tagName)){ kopf=x; akt=null; if(x.textContent.toLowerCase().indexOf(q)>-1){ akt={kopf:x,treffer:[]}; gruppen.push(akt); } return; }
@@ -280,7 +280,7 @@
         });
         weitere+=gruppen.length;
         gruppen.forEach(function(g){
-          var box=el('section','erg-v'), h=el('h3'), ziel=g.kopf&&(g.kopf.id?g.kopf:g.kopf.closest('[id]'));
+          var box=el('section','erg-v'), h=el('h3'), ziel=g.kopf?(g.kopf.id?g.kopf:g.kopf.closest('[id]')):document.getElementById(pid);
           var titel=g.kopf?g.kopf.textContent:document.getElementById('t-'+pid).textContent;
           if(ziel){ var l=el('a',null,titel); l.href='#'+ziel.id; h.appendChild(l); } else h.textContent=titel;
           box.appendChild(h);
@@ -445,10 +445,13 @@
     if(!erg.hidden) beenden();
     var sub=z.closest('.sub'), auf=z.closest('details')||z.querySelector(':scope > details');
     if(auf) auf.open=true;
-    var aus=z.closest('details'); if(aus && aus.parentNode) { var ob=aus.parentNode.closest('details'); if(ob) ob.open=true; }
+    for(var aus=z.closest('details'); aus; aus=aus.parentNode.closest('details')) aus.open=true;
+    // Ziel mit eigener Kurzzeile (Schutzausrüstung): gleich aufklappen
+    var eigen=z.querySelector(':scope > details.regel-d'); if(eigen) eigen.open=true;
     zeige(panel.id,sub?sub.id:null,id);
     if(z===panel||z===sub) nachOben(); else z.scrollIntoView();
-    if(fokus){ if(!z.hasAttribute('tabindex')) z.setAttribute('tabindex','-1'); z.focus({preventScroll:true}); }
+    // Klappzeile: Fokus auf die bedienbare Zeile, nicht auf die Überschrift darin
+    if(fokus){ var fz=z.closest('summary')||z; if(fz===z && !z.hasAttribute('tabindex')) z.setAttribute('tabindex','-1'); fz.focus({preventScroll:true}); }
     return true;
   }
   document.addEventListener('click',function(e){
@@ -467,7 +470,9 @@
   render();
   // Links, die in ein anderes Register führen, mit dem Registernamen kennzeichnen
   $$('.panel .text a[href^="#"]').forEach(function(a){
-    if(a.closest('#grundlage,.rand,.sprung,.gruppen,.ql,.b-wort,.plakat,.karte,nav,.psa-bezug,.quelle,.mchip')) return;
+    if(a.closest('.rand,.sprung,.stop,.gruppen,.ql,.b-wort,.plakat,.karte,nav,.psa-bezug,.quelle,.mchip')) return;
+    // Grundlage: Einstieg ohne Registerhinweis, in der Klappzeile zum Erschliessungshandeln aber mit
+    if(a.closest('#grundlage') && !a.closest('.klapp')) return;
     var z=document.getElementById(a.getAttribute('href').slice(1)), von=a.closest('.panel'), nach=z&&z.closest('.panel');
     if(!nach||!von||nach===von) return;
     if(a.textContent.trim()===(document.getElementById('t-'+nach.id)||{}).textContent) return;

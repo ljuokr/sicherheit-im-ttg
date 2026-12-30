@@ -26,7 +26,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 h1{font-size:var(--s1);font-weight:600;line-height:1.15;margin:2.25rem 0 .4rem;text-wrap:balance}
 h2{font-size:var(--s2);font-weight:600;line-height:1.3;margin:2.75rem 0 .75rem;padding-top:1rem;border-top:1px solid var(--line);text-wrap:balance}
 h3{font-size:var(--s3);font-weight:600;margin:1.5rem 0 .25rem;text-wrap:balance}
-h4{font-size:var(--s3);font-weight:600;margin:1rem 0 .25rem}
+h4,details.thema-d>h3{font-size:var(--s3);font-weight:600;margin:1rem 0 .25rem}
 p{margin:0 0 1rem;max-width:68ch}
 ul{margin:0 0 1rem;padding-left:1.2rem;max-width:68ch}
 li{margin:.2rem 0}
@@ -242,6 +242,17 @@ figure.raumplan figcaption{color:var(--muted);font-size:.85rem;margin-top:.4rem}
   .rand li{margin:.15rem 0}
   .haupt{grid-column:1;grid-row:1}
 }
+/* Grundlage beginnt mit dem Wandel des Fachs, darunter die Klappzeile zum Erschliessungshandeln. Abstände knapp, damit die drei Fragen oben bleiben */
+#grundlage .haupt>section.klapp{margin:0 0 1rem}
+#grundlage .haupt>h2{margin-top:1.25rem}
+#grundlage #ausgangspunkt{margin-bottom:.5rem}
+#grundlage section.klapp details.thema-d>summary h2{font-size:1rem}
+/* Drei Fragen: Kacheln über die ganze Spalte, Ziffer neben dem Titel statt darüber */
+#grundlage ol.drei{max-width:none}
+@media (min-width:48rem){
+  #grundlage ol.drei>li{padding-top:.8rem}
+  #grundlage ol.drei .frage{padding-left:2.1rem;margin-bottom:.35rem}
+}
 .g-k{font-weight:600;margin:0 0 .2rem}
 .g-k ~ .g-k{margin-top:.6rem}
 .g-mehr{margin:.6rem 0 0}
@@ -334,11 +345,20 @@ details.hs[open]{display:block;font-size:.875rem;color:var(--muted);margin-top:.
 .stop li:nth-child(2){margin-left:1.5rem}.stop li:nth-child(3){margin-left:3rem}.stop li:nth-child(4){margin-left:4.5rem;border-left-color:var(--pb)}
 .stop b{grid-row:span 2;font-size:1.5rem;line-height:1}
 .stop-t{font-weight:600;display:block}
+/* Beschreibung als ein Rasterfeld, sonst wird jeder Link darin eine eigene Zelle */
+.stop-d{grid-column:2;min-width:0}
 @media (max-width:40rem){ .stop li:nth-child(n){margin-left:0} }
 .psa{display:grid;gap:1rem 2rem;margin:1rem 0}
-.psa-karten{display:grid;gap:.75rem;min-width:0}
-.psa-karten{grid-template-columns:repeat(auto-fill,minmax(17rem,1fr))}
-.psa-k{border:1px solid var(--line);padding:.6rem .8rem;scroll-margin-top:calc(var(--hh) + 1rem)}
+.psa-karten{min-width:0;max-width:68ch}
+.psa-k{border-top:1px solid var(--line);scroll-margin-top:calc(var(--hh) + 1rem)}
+.psa-k details.regel-d>summary{grid-template-columns:1.15rem 5rem minmax(0,1fr);align-items:center;padding:.5rem 0}
+.psa-k .psa-kopf{display:contents}
+.psa-k .psa-ik{grid-row:1/span 3;display:flex;gap:.3rem}
+.psa-k .psa-ik img.icon{width:2.1rem;height:2.1rem}
+.psa-k .psa-kopf b,.psa-k .r-kurz,.psa-k .psa-rot{grid-column:3}
+.psa-k details.regel-d>summary::before{grid-row:1}
+.psa-k .r-mehr{padding-left:6.15rem}
+@media (max-width:30rem){ .psa-k .r-mehr{padding-left:1.15rem} }
 .psa-k:target{outline:3px solid var(--pb)}
 .psa-k ul{margin:.3rem 0;padding-left:1.1rem}
 .psa-kopf{display:flex;align-items:center;gap:.5rem;margin:0}
@@ -379,6 +399,30 @@ details.videos{margin:.2rem 0 .6rem;font-size:.9rem}
 details.videos summary{cursor:pointer;color:var(--muted)}
 details.videos p{margin:.3rem 0}
 .warum{display:block;color:var(--muted);font-size:.875rem;margin-top:.15rem}
+/* «Warum?» klappt auf, geschlossen steht es am Ende der Regel */
+details.warum-d{display:inline}
+details.warum-d>summary{display:inline-block;cursor:pointer;list-style:none;color:var(--muted);font-size:.875rem;padding:.15rem .3rem;white-space:nowrap}
+details.warum-d>summary::-webkit-details-marker{display:none}
+details.warum-d>summary::before{content:"\25B8";margin-right:.25rem}
+details.warum-d[open]>summary::before{content:"\25BE"}
+details.warum-d>summary:hover{color:var(--fg);text-decoration:underline;text-underline-offset:.2em}
+/* Kurzzeile je Regel, der Rest klappt auf */
+ul.regeln{list-style:none;padding:0}
+ul.regeln>li{margin:0;padding:.45rem 0 .45rem 1.15rem}
+ul.regeln>li:has(>details){padding:0}
+ul.regeln>li+li{border-top:1px solid var(--line)}
+details.regel-d>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:1.15rem minmax(0,1fr);align-items:baseline;padding:.45rem 0;min-height:2.5rem}
+details.regel-d>summary::-webkit-details-marker{display:none}
+details.regel-d>summary::before{content:"\25B8";color:var(--muted)}
+details.regel-d[open]>summary::before{content:"\25BE"}
+details.regel-d>summary:hover .r-kurz{text-decoration:underline;text-underline-offset:.2em}
+details.regel-d[open]>summary .r-kurz{font-weight:600}
+details.regel-d>summary:focus-visible{outline-offset:-2px}
+.r-mehr{padding:0 0 .7rem 1.15rem}
+ul.regeln>li.verbot{margin-left:-.75rem;padding:0 .6rem 0 .5rem}
+ul.regeln>li.verbot+li{border-top:0}
+ul.regeln>li.verbot+li:not(.verbot){margin-top:.25rem}
+@media (pointer:coarse){ details.regel-d>summary{min-height:2.75rem} details.warum-d>summary{padding:.35rem .4rem} }
 section.thema{margin:0;padding-top:0}
 ul.amp-l{list-style:none;padding:0;margin:.3rem 0 0;display:grid;gap:.35rem}
 ul.amp-l li{display:flex;gap:.45rem;align-items:center;margin:0;font-size:.9rem}
@@ -387,7 +431,7 @@ ul.amp-l img.icon{width:1.9rem;height:1.9rem;flex:none}
 ol.kern{max-width:68ch;margin:.25rem 0 .5rem;padding-left:1.5rem}
 ol.kern li{margin:.2rem 0}
 table.sl td,table.sl th{vertical-align:top}
-@media (max-width:63.99rem){ #grundlage > .text.mit-rand{display:flex;flex-direction:column} #grundlage .rand{order:2} }
+@media (max-width:63.99rem){ #grundlage > .text.mit-rand{display:flex;flex-direction:column} }
 section.klapp{border-top:1px solid var(--line)}
 section.klapp:last-of-type{border-bottom:1px solid var(--line)}
 html.js .mtab-wrap{display:none}
@@ -412,6 +456,8 @@ ol.drei>li>ul{margin:.4rem 0}
 /* Klappzeilen mit h2: keine zweite Linie */
 details.thema-d>summary h2,details.thema-d>summary h3{border-top:0;padding-top:0;margin:0}
 details.thema-d>summary h2{font-size:1.2rem}
+/* Lange Titel am Handy: Titel bleibt neben dem Klappzeichen und bricht in sich um, statt allein auf die nächste Zeile zu rutschen */
+details.thema-d>summary h2,details.thema-d>summary h3{max-width:calc(100% - 1.6rem)}
 /* Drei Fragen: Frage, Kernsatz, Links */
 ol.drei .frage{display:block;font-weight:700;margin-bottom:.15rem}
 ol.drei .kern{display:block;margin:.4rem 0;font-weight:600}
@@ -545,3 +591,20 @@ figure.treppe{margin:0 0 1.75rem;max-width:none}
   .treppe li:nth-child(2){margin-left:1rem}
   .treppe li:nth-child(3){margin-left:2rem}
 }
+
+/* Vergleichstabelle Produktions- und Erschliessungshandeln am Handy gestapelt, sonst ist die zweite Spalte abgeschnitten */
+@media (max-width:40rem){
+  table.vergleich{min-width:0}
+  table.vergleich thead{display:none}
+  table.vergleich tr,table.vergleich th[scope=row],table.vergleich td{display:block;width:auto;border-bottom:0;padding:.15rem 0}
+  table.vergleich th[scope=row]{color:var(--fg)}
+  table.vergleich tr{border-bottom:1px solid var(--line);padding:.5rem 0}
+  table.vergleich td::before{display:block;font-size:.875rem;color:var(--muted)}
+  table.vergleich td:nth-of-type(1)::before{content:"Produktionshandeln"}
+  table.vergleich td:nth-of-type(2)::before{content:"Erschliessungshandeln"}
+}
+/* Niedrige Fenster und starker Zoom: die Leiste scrollt mit, statt den Inhalt zu verdecken */
+@media (max-height:30rem){ .leiste{position:static;max-height:none;overflow:visible} html{scroll-padding-top:1rem} }
+/* Klappzeilen: Klappzeichen gleich breit, Kernaussage am Handy auf der Kante des Titels */
+details.thema-d>summary::before{flex:none;width:.6rem}
+@media (max-width:40rem){ section.klapp details.thema-d>summary .t-meta{flex:0 0 100%;padding-left:1.3rem} }

@@ -75,7 +75,7 @@ KURZ = {'Staub beim Sägen, Bohren und Schleifen': 'Staub beim Sägen, Bohren, S
 # Fachraum im Lebenslauf des Raums: planen und einrichten, betreiben, warten, dann Lagerung und Entsorgung der Stoffe
 FACH = [('<h2 id="planen">','<h2 id="zustaendig">'),('<h2 id="fachraum">','<h2 id="maschinen-warten">'),('<h2 id="maschinen-warten">','<h2 id="planen">'),
         ('<h2 id="lagerung">','<h2 id="entsorgung">'),('<h2 id="entsorgung">','<h2 id="notfall">')]
-HAUPT = [('grundlage','Grundlage'),('verfahren','Maschinen'),('matrix','Verfahren und Material'),('unterricht','Unterricht'),('fachraum','Fachraum'),
+HAUPT = [('grundlage','Grundlage'),('unterricht','Unterricht'),('verfahren','Maschinen'),('matrix','Verfahren und Material'),('fachraum','Fachraum'),
          ('kantone','Kantone'),('recht','Recht'),('quellen','Quellen')]
 
 # Eigene Zuordnung: welche Themen, Videos und Checklisten zu einer Maschine des Plakats passen
@@ -166,13 +166,17 @@ grund_ohne = grund.replace(geltung, '') if geltung else grund
 def teil(a, b): return grund_ohne[grund_ohne.index(a):grund_ohne.index(b) if b else len(grund_ohne)]
 def h3zu2(x, ids={}):
     for alt, neu in ids.items(): x = x.replace(alt, neu)
-    return re.sub(r'<h3( id="[^"]+")?>(.*?)</h3>', r'<h2\1>\2</h2>', x)
+    x = re.sub(r'<h3( id="[^"]+")?>(.*?)</h3>', r'<h2\1>\2</h2>', x)
+    # Unterstufe mitziehen, sonst springt die Folge von h2 auf h4
+    return re.sub(r'<(/?)h4\b', r'<\1h3', x)
 sicher = h3zu2(teil('<h3 id="sicher-unterrichten">', '<h3>Regeln für die Klasse</h3>'))
 allg = h3zu2(teil('<h3>Regeln für die Klasse</h3>', '<h3 id="schutzmassnahmen">'), {'<h3>Regeln für die Klasse</h3>': '<h3 id="fuer-jeden-fachraum">Regeln für die Klasse</h3>'})
 schutz = h3zu2(teil('<h3 id="schutzmassnahmen">', '<h3 id="einkauf">'))
 stoffe = h3zu2(teil('<h3 id="einkauf">', '<!-- Nur Quelle'))
 grund_ohne = grund_ohne[:grund_ohne.index('<h3 id="sicher-unterrichten">')]
 grund_ohne = re.sub(r'<h2 id="grundsatz">.*?</h2>\n', '', grund_ohne).replace('<h3 id="drei-fragen">Drei Fragen vor jeder Arbeit</h3>', '<h2 id="drei-fragen">Drei Fragen vor jeder Arbeit</h2>')
+# Wandel des Fachs steht am Anfang: die Klappzeile zum Erschliessungshandeln wird unten an dieser Marke eingesetzt
+KLAPP_MARKE = re.search(r'<!-- An dieser Stelle setzt bau\.py die Klappzeile.*?-->\n', grund_ohne).group(0)
 def ohne_erste_id(html, i): return html.replace('<h2 id="%s">' % i, '<h2>', 1)
 leer = re.search(r'<p id="leer" hidden>.*?</p>', S).group(0)
 lehrplan = zw('<h2 id="lehrplan">', '<h2 id="quellen">')
@@ -234,7 +238,7 @@ KERN = {'Warum Gesetze offen formuliert sind': 'Massstab statt Einzelvorschrifte
         'Regeln für die Klasse': 'nicht essen, wenig Staub, absaugen oder lüften, lösungsmittelfrei bevorzugen',
         'Schutzmassnahmen': 'STOP-Prinzip, Schutzausrüstung von Kopf bis Fuss',
         'Sicher unterrichten': 'Lehrperson wählt Maschinen, führt ein, beaufsichtigt laufend und hält fest',
-        'Vom Produktions- zum Erschliessungshandeln': 'selbstständiger Arbeiten verändert Raum und Aufsicht',
+        'Vom Produktions- zum Erschliessungshandeln': 'neue Anforderungen an Raum und Aufsicht',
         'Was der Lehrplan 21 verlangt': 'Sicherheit als Lerninhalt, Kompetenzstufen',
         'Stoffe auswählen': 'Etikette lesen: einsetzen, Ersatz prüfen oder nicht verwenden',
 }
@@ -247,6 +251,7 @@ def klapp(html, h='h3'):
     return re.sub(r'<%s((?: [a-z]+="[^"]+")*)>(.*?)</%s>(.*?)%s' % (h, h, ende), f, html, flags=re.S)
 recht = klapp(recht)
 zustaendig = klapp(zustaendig)
+grund_ohne = grund_ohne.replace(KLAPP_MARKE, klapp(didaktik, 'h2'), 1)
 # Fachraum: nur Betrieb und Einrichtung, ausserhalb der Lektion, als Zeilen zum Aufklappen
 fach_teile[0] += lernort
 fach_html = [klapp(klapp(x), 'h2') for x in fach_teile]
@@ -348,13 +353,15 @@ body = f'''<header class="kopf"><div class="in">
 <div id="register">
 
 <section class="panel" id="grundlage"><div class="text mit-rand">
-<aside class="rand" aria-label="Was diese Seite ist und was nicht">
-{geltung}
-</aside>
 <div class="haupt">
 {grund_ohne}
 </div>
+<aside class="rand" aria-label="Was diese Seite ist und was nicht">
+{geltung}
+</aside>
 </div></section>
+
+@@UNTERRICHT@@
 
 <section class="panel" id="verfahren"><div class="text">
 <p class="einleitung reg-lead">Welche Maschine eine Klasse bedienen kann, hängt vom Zyklus ab. Die Ständerbohrmaschine etwa benützen die Schülerinnen und Schüler im Zyklus 1 noch nicht, im Zyklus 2 nur unter Aufsicht und im Zyklus 3 nach der Einführung selbstständig.</p>
@@ -393,14 +400,15 @@ body = f'''<header class="kopf"><div class="in">
 </nav>
 {chr(10).join(fach_html)}
 </div></section>
-
-<section class="panel" id="unterricht"><div class="text">
+'''
+# Register Unterricht steht direkt nach der Grundlage, vor den Maschinen (Rückmeldung Dezember 2026). Es wird oben an der Marke @@UNTERRICHT@@ eingesetzt.
+unterricht_panel = f'''<section class="panel" id="unterricht"><div class="text">
 <p class="einleitung reg-lead">Was mit der Klasse besprochen und geübt ist, trägt im Fachraum, auch im Notfall. Darum lohnt sich die Zeit für eine sorgfältige Einführung. Sicherheit ist so zugleich Lerninhalt: Der Lehrplan 21 verlangt schon im Zyklus 1, auf die Arbeitssicherheit zu achten, bis zum Zyklus 3 lernen die Schülerinnen und Schüler, Werkzeuge und Maschinen selbstständig zu wählen. Das nützt ihnen auch beim Heimwerken in der Freizeit.</p>
 <figure class="treppe" aria-labelledby="treppe-t">
 <figcaption id="treppe-t">Mehr Selbstständigkeit von Zyklus zu Zyklus</figcaption>
 <ol>
 <li><span class="tr-z">Zyklus 1</span><b>«unter Anleitung und Aufsicht»</b><span class="tr-bsp">etwa Schere, Handsäge, Thermoschneider</span></li>
-<li><span class="tr-z">Zyklus 2</span><b>«verantwortungsbewusst»</b><span class="tr-bsp">etwa Nähmaschine, Dekupiersäge, Ständerbohrmaschine</span></li>
+<li><span class="tr-z">Zyklus 2</span><b>«verantwortungsbewusst»</b><span class="tr-bsp">etwa Nähmaschine, Dekupiersäge, unter Aufsicht auch Ständerbohrmaschine</span></li>
 <li><span class="tr-z">Zyklus 3</span><b>«selbstständig wählen»</b><span class="tr-bsp">etwa Stichsäge, Tellerschleifmaschine</span></li>
 </ol>
 <p class="tr-q">Lehrplan 21, <a href="#lehrplan">TTG.2.E.1.2a bis 2d</a>. Welche Maschine die Klasse wie benützen darf, zeigt das <a href="#plakat">bfu-Plakat</a>. Massgebend ist die Vorgabe des <a href="#kantone">Kantons</a>.</p>
@@ -410,10 +418,9 @@ body = f'''<header class="kopf"><div class="in">
 <section class="u-schutz">
 {klapp(schutz, 'h2')}</section>
 {klapp(notfall, 'h2')}
-{klapp(didaktik, 'h2')}
 {klapp(lehrplan, 'h2')}
-</div></section>
-
+</div></section>'''
+body = body.replace('@@UNTERRICHT@@', unterricht_panel) + f'''
 <section class="panel" id="kantone"><div class="text">
 {ohne_erste_id(kantone, 'kantone')}
 </div></section>
@@ -430,7 +437,7 @@ body = f'''<header class="kopf"><div class="in">
 </div></section>
 
 <section class="panel" id="quellen"><div class="text">
-<p class="einleitung reg-lead">Die meisten Angaben dieser Seite stammen aus Dokumenten, die für Schulen geschrieben sind: den Unterlagen der bfu zu Maschinen und Fachräumen und dem Leitfaden von chemsuisse zu Materialien und Stoffen. Ältere Merkblätter wie «Sicherheit im Werkraum» der bfu von 2001 sind ersetzt und stehen nur noch im Archiv. Alle Links sind im November 2026 geprüft.</p>
+<p class="einleitung reg-lead">Die meisten Angaben dieser Seite stammen aus Dokumenten, die für Schulen geschrieben sind: den Unterlagen der bfu zu Maschinen und Fachräumen und dem Leitfaden von chemsuisse zu Materialien und Stoffen. Ältere Merkblätter wie «Sicherheit im Werkraum» der bfu von 2001 sind ersetzt und stehen nur noch im Archiv. Alle Links sind im Dezember 2026 geprüft.</p>
 <ul class="sprung" aria-label="In diesem Register">
 <li><a href="#quellen">Quellen und Downloads</a></li>
 <li><a href="#begriffe">Begriffe</a></li>
@@ -442,6 +449,22 @@ body = f'''<header class="kopf"><div class="in">
 </div></main>'''
 
 body = themen(lists(body))
+
+# Kürzen (Rückmeldung Dezember 2026): in inhalt.html steht die Kurzzeile einer Regel in <span class="kurz">. Sichtbar bleibt nur sie,
+# der Rest der Regel und das «Warum» klappen auf. Regeln ohne Kurzzeile bleiben ganz stehen, nur ihr «Warum» klappt auf.
+def falten(html):
+    def liste(m):
+        if '<span class="kurz">' not in m.group(1): return m.group(0)
+        return '<ul class="regeln">' + re.sub(r'<li( class="verbot")?>(<img class="vb-z"[^>]*> )?<span class="kurz">(.*?)</span> ?(.*?)</li>',
+            r'<li\1><details class="regel-d"><summary><span class="r-kurz">\2\3</span></summary>\n<div class="r-mehr">\4</div></details></li>', m.group(1), flags=re.S) + '</ul>'
+    html = re.sub(r'<ul>(.*?)</ul>', liste, html, flags=re.S)
+    html = re.sub(r'(<section class="psa-k" id="[^"]+">\n)<p class="psa-kopf">(.*?)</p>\n<p class="kurz">(.*?)</p>\n(?:<p class="psa-rot">(.*?)</p>\n)?(.*?)</section>',
+        lambda m: '%s<details class="regel-d"><summary><span class="psa-kopf">%s</span><span class="r-kurz">%s</span>%s</summary>\n<div class="r-mehr">%s</div></details>\n</section>'
+            % (m.group(1), re.sub(r'^((?:<img[^>]*>)+)', r'<span class="psa-ik">\1</span>', m.group(2)), m.group(3), '<span class="psa-rot">%s</span>' % m.group(4) if m.group(4) else '', m.group(5)), html, flags=re.S)
+    # In den Kurzzeilen steht das «Warum» schon im aufgeklappten Teil, dort folgt auf </span> nicht direkt </li>
+    return re.sub(r'<span class="warum">Warum: ((?:(?!</li>).)*?)</span></li>', r'<details class="warum-d"><summary>Warum?</summary> <span class="warum">\1</span></details></li>', html, flags=re.S)
+body = falten(body)
+assert 'class="kurz"' not in body, 'Kurzzeile nicht umgesetzt'
 
 # Themen zuklappen: Kopfzeile mit Titel, Kernaussage und Material (ohne Zähler der Warnkästen, Lukas 2026-11-03)
 # Kernaussagen je Thema, bisher für drei Themen

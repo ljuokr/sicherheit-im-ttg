@@ -8,6 +8,10 @@ JS = os.path.join(tempfile.gettempdir(), 'sig-pruefe.js')
 src = open(SRC, encoding='utf-8').read(); neu = open(NEU, encoding='utf-8').read()
 neu = neu.replace('<span aria-hidden="true">&nbsp;↗</span></a>', '&nbsp;↗</a>')
 neu = neu.replace(' aria-haspopup="dialog" aria-expanded="false">', ' aria-haspopup="dialog">')
+# Klappen der Kurzzeilen und «Warum» für den Vergleich in die Form von inhalt.html zurückführen
+print('Kurzzeilen:', neu.count('<details class="regel-d">'), 'in inhalt.html:', src.count('class="kurz"'), '| Warum einzeln:', neu.count('<details class="warum-d">'), 'in Kurzzeilen:', len(re.findall(r'<span class="warum">Warum: ', neu)), 'in inhalt.html:', src.count('class="warum"'))
+neu = re.sub(r'<details class="regel-d"><summary><span class="r-kurz">(<img class="vb-z"[^>]*> )?(.*?)</span></summary>\n<div class="r-mehr">(.*?)</div></details></li>', r'\1<span class="kurz">\2</span> \3</li>', neu, flags=re.S)
+neu = re.sub(r'<details class="warum-d"><summary>Warum\?</summary> <span class="warum">(.*?)</span></details>', r'<span class="warum">Warum: \1</span>', neu, flags=re.S)
 
 class P(HTMLParser):
     VOID = {'meta','link','img','br','input','hr','source','wbr'}
