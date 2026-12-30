@@ -403,23 +403,24 @@ details.videos p{margin:.3rem 0}
 details.warum-d{display:inline}
 details.warum-d>summary{display:inline-block;cursor:pointer;list-style:none;color:var(--muted);font-size:.875rem;padding:.15rem .3rem;white-space:nowrap}
 details.warum-d>summary::-webkit-details-marker{display:none}
-details.warum-d>summary::before{content:"\25B8";margin-right:.25rem}
-details.warum-d[open]>summary::before{content:"\25BE"}
+details.warum-d>summary::before{content:"\25B8";content:"\25B8" / "";margin-right:.25rem}
+details.warum-d[open]>summary::before{content:"\25BE";content:"\25BE" / ""}
 details.warum-d>summary:hover{color:var(--fg);text-decoration:underline;text-underline-offset:.2em}
 /* Kurzzeile je Regel, der Rest klappt auf */
 ul.regeln{list-style:none;padding:0}
 ul.regeln>li{margin:0;padding:.45rem 0 .45rem 1.15rem}
-ul.regeln>li:has(>details){padding:0}
+ul.regeln>li:has(>details.regel-d){padding:0}
 ul.regeln>li+li{border-top:1px solid var(--line)}
 details.regel-d>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:1.15rem minmax(0,1fr);align-items:baseline;padding:.45rem 0;min-height:2.5rem}
 details.regel-d>summary::-webkit-details-marker{display:none}
-details.regel-d>summary::before{content:"\25B8";color:var(--muted)}
-details.regel-d[open]>summary::before{content:"\25BE"}
+details.regel-d>summary::before{content:"\25B8";content:"\25B8" / "";color:var(--muted)}
+details.regel-d[open]>summary::before{content:"\25BE";content:"\25BE" / ""}
 details.regel-d>summary:hover .r-kurz{text-decoration:underline;text-underline-offset:.2em}
 details.regel-d[open]>summary .r-kurz{font-weight:600}
 details.regel-d>summary:focus-visible{outline-offset:-2px}
 .r-mehr{padding:0 0 .7rem 1.15rem}
-ul.regeln>li.verbot{margin-left:-.75rem;padding:0 .6rem 0 .5rem}
+ul.regeln>li.verbot{margin-left:-.75rem;padding:.45rem .6rem .45rem .5rem}
+ul.regeln>li.verbot:has(>details.regel-d){padding-block:0}
 ul.regeln>li.verbot+li{border-top:0}
 ul.regeln>li.verbot+li:not(.verbot){margin-top:.25rem}
 @media (pointer:coarse){ details.regel-d>summary{min-height:2.75rem} details.warum-d>summary{padding:.35rem .4rem} }
@@ -530,6 +531,8 @@ table.mx{border-collapse:collapse;width:100%;min-width:48rem;font-size:.9rem;mar
 .f-themen{margin-top:1.5rem;border-top:1px solid var(--line);padding-top:.75rem}
 .f-themen p{margin:0 0 .25rem;font-weight:600}
 @media print{ .fenster{display:none} #verfahren section.verfahren{display:block} }
+/* Im Druck stehen die Regeln der geöffneten Abschnitte ganz da */
+@media print{ details.regel-d::details-content,details.warum-d::details-content{content-visibility:visible;block-size:auto} }
 
 /* Matrix auf dem Handy als Liste je Material */
 .mx-liste{display:none}

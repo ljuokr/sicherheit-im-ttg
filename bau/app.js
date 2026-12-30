@@ -269,7 +269,7 @@
     if(q){
       ['grundlage','unterricht','matrix','fachraum','kantone','recht','quellen'].forEach(function(pid){
         var kopf=null, gruppen=[], akt=null;
-        $$('h2,h3,li,p:not(.quelle):not(.g-k):not(.g-mehr),span.psa-rot,tr',document.getElementById(pid)).forEach(function(x){
+        $$('h2,h3,li,p:not(.quelle):not(.g-k):not(.g-mehr),.psa-k summary,tr',document.getElementById(pid)).forEach(function(x){
           if(x.closest('.rand,.h-saetze')) return;
           if(x.closest('footer') && kopf && !kopf.closest('footer')){ kopf=null; akt=null; }
           if(/^H[23]$/.test(x.tagName)){ kopf=x; akt=null; if(x.textContent.toLowerCase().indexOf(q)>-1){ akt={kopf:x,treffer:[]}; gruppen.push(akt); } return; }
@@ -442,16 +442,19 @@
     var z=id && document.getElementById(id);
     if(!z || erg.contains(z) || leiste.contains(z)) return false;
     var panel=z.closest('.panel'); if(!panel) return false;
+    // Von einem Suchtreffer her: Regeln mit dem Suchwort gleich aufklappen (beenden() leert das Suchfeld)
+    var such=erg.hidden?'':fq.value.trim().toLowerCase();
     if(!erg.hidden) beenden();
     var sub=z.closest('.sub'), auf=z.closest('details')||z.querySelector(':scope > details');
     if(auf) auf.open=true;
     for(var aus=z.closest('details'); aus; aus=aus.parentNode.closest('details')) aus.open=true;
     // Ziel mit eigener Kurzzeile (Schutzausrüstung): gleich aufklappen
     var eigen=z.querySelector(':scope > details.regel-d'); if(eigen) eigen.open=true;
+    if(such) $$('details.regel-d,details.warum-d',z.closest('details')||z).forEach(function(d){ if(d.textContent.toLowerCase().indexOf(such)>-1) d.open=true; });
     zeige(panel.id,sub?sub.id:null,id);
     if(z===panel||z===sub) nachOben(); else z.scrollIntoView();
     // Klappzeile: Fokus auf die bedienbare Zeile, nicht auf die Überschrift darin
-    if(fokus){ var fz=z.closest('summary')||z; if(fz===z && !z.hasAttribute('tabindex')) z.setAttribute('tabindex','-1'); fz.focus({preventScroll:true}); }
+    if(fokus){ var fz=z.closest('summary')||(eigen&&eigen.querySelector('summary'))||z; if(fz===z && !z.hasAttribute('tabindex')) z.setAttribute('tabindex','-1'); fz.focus({preventScroll:true}); }
     return true;
   }
   document.addEventListener('click',function(e){

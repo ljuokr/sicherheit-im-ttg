@@ -17,7 +17,7 @@ VERBOTE = ["Kein Essen und Trinken","Gegenstände aus dem Unterricht dürfen kei
 "In der Umgebung keine brennbaren","Nicht lasern","Verwendung und Bearbeitung asbesthaltiger","Blei und Bleilegierungen",
 "Auf Polyurethan-Montageschaum","Bleihaltige Weichlote","Cadmiumhaltige Hartlote","Flussmittel als verwendungsfertige Paste","Keine Schweissarbeiten",
 "Nicht verwenden: chlorierte","Getränkte Lappen und Papiere nie","Auf Produkte mit gesundheitsgefährdenden","Nicht verwenden: Pigmente","Keine isocyanathaltigen",
-"Leinölhaltige Lacke nie","Nicht verwenden: toluolhaltige","Nicht verwenden: Beizmittel","Nicht verwenden: Ätzmittel mit Flusssäure","Gefährliche Stoffe in Originalgebinden",
+"Leinölhaltige Lacke nie","Nicht verwenden: toluolhaltige","Nicht verwenden: Beizmittel","Nicht verwenden: Ätzmittel mit Flusssäure","Gefährliche Stoffe möglichst im Originalgebinde",
 "Konzentrierte oxidierende Säuren","Keine Gasflaschen","Gefährliche Chemikalien dürfen nie","Alte Restbestände nicht mischen",
 "Lehrpersonen dürfen nach eigenem Ermessen keine","Nicht verwenden: improvisierte Anschlüsse","Schutzeinrichtungen an Maschinen dürfen nicht","Keine Produkte mit diesen Eigenschaften","Auf das Bearbeiten von Blei",
 "Keine Werkstoffe mit Nanomaterialien","Kein Woodsches Metall","Keine Geräte der Laserklassen","Für Ess- und Trinkgeschirr nur Glasuren"]
@@ -409,7 +409,7 @@ unterricht_panel = f'''<section class="panel" id="unterricht"><div class="text">
 <ol>
 <li><span class="tr-z">Zyklus 1</span><b>«unter Anleitung und Aufsicht»</b><span class="tr-bsp">etwa Schere, Handsäge, Thermoschneider</span></li>
 <li><span class="tr-z">Zyklus 2</span><b>«verantwortungsbewusst»</b><span class="tr-bsp">etwa Nähmaschine, Dekupiersäge, unter Aufsicht auch Ständerbohrmaschine</span></li>
-<li><span class="tr-z">Zyklus 3</span><b>«selbstständig wählen»</b><span class="tr-bsp">etwa Stichsäge, Tellerschleifmaschine</span></li>
+<li><span class="tr-z">Zyklus 3</span><b>«selbstständig wählen»</b><span class="tr-bsp">etwa Ständerbohrmaschine, Stichsäge, Tellerschleifmaschine</span></li>
 </ol>
 <p class="tr-q">Lehrplan 21, <a href="#lehrplan">TTG.2.E.1.2a bis 2d</a>. Welche Maschine die Klasse wie benützen darf, zeigt das <a href="#plakat">bfu-Plakat</a>. Massgebend ist die Vorgabe des <a href="#kantone">Kantons</a>.</p>
 </figure>
@@ -455,11 +455,11 @@ body = themen(lists(body))
 def falten(html):
     def liste(m):
         if '<span class="kurz">' not in m.group(1): return m.group(0)
-        return '<ul class="regeln">' + re.sub(r'<li( class="verbot")?>(<img class="vb-z"[^>]*> )?<span class="kurz">(.*?)</span> ?(.*?)</li>',
+        return '<ul class="regeln" role="list">' + re.sub(r'<li( class="verbot")?>(<img class="vb-z"[^>]*> )?<span class="kurz">(.*?)</span> ?(.*?)</li>',
             r'<li\1><details class="regel-d"><summary><span class="r-kurz">\2\3</span></summary>\n<div class="r-mehr">\4</div></details></li>', m.group(1), flags=re.S) + '</ul>'
     html = re.sub(r'<ul>(.*?)</ul>', liste, html, flags=re.S)
     html = re.sub(r'(<section class="psa-k" id="[^"]+">\n)<p class="psa-kopf">(.*?)</p>\n<p class="kurz">(.*?)</p>\n(?:<p class="psa-rot">(.*?)</p>\n)?(.*?)</section>',
-        lambda m: '%s<details class="regel-d"><summary><span class="psa-kopf">%s</span><span class="r-kurz">%s</span>%s</summary>\n<div class="r-mehr">%s</div></details>\n</section>'
+        lambda m: '%s<details class="regel-d"><summary><span class="psa-kopf">%s</span> <span class="r-kurz">%s</span> %s</summary>\n<div class="r-mehr">%s</div></details>\n</section>'
             % (m.group(1), re.sub(r'^((?:<img[^>]*>)+)', r'<span class="psa-ik">\1</span>', m.group(2)), m.group(3), '<span class="psa-rot">%s</span>' % m.group(4) if m.group(4) else '', m.group(5)), html, flags=re.S)
     # In den Kurzzeilen steht das «Warum» schon im aufgeklappten Teil, dort folgt auf </span> nicht direkt </li>
     return re.sub(r'<span class="warum">Warum: ((?:(?!</li>).)*?)</span></li>', r'<details class="warum-d"><summary>Warum?</summary> <span class="warum">\1</span></details></li>', html, flags=re.S)

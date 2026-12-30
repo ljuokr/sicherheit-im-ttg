@@ -52,7 +52,8 @@ print('Tabellenzeilen identisch:', all(r in neu_rows for r in src_rows), len(src
 print('Themen:', len(re.findall(r'<section class="thema"', neu)))
 # alle Absätze und Überschriften des Originals
 ps = [norm(x) for x in items(src, r'<(?:p|h3|h4|div class="hinweis")[^>]*>(.*?)</(?:p|h3|h4|div)>')]
-print('fehlende p/h3/h4:', [x[:60] for x in ps if x not in norm(neu)])
+neu_n = norm(neu)
+print('fehlende p/h3/h4:', [x[:60] for x in ps if x not in neu_n])
 txt = ''.join(p.text)
 print('Gedankenstriche/ß im Text:', [c for c in '—–ß' if c in txt], 'in UI-JS:', [c for c in '—–ß' if c in neu.split('<script>')[-1]])
 print('Ausrufezeichen im Text:', txt.count('!'))
